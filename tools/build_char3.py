@@ -270,27 +270,23 @@ def build_body_v4(vol: list, part: list) -> None:
                 set_vox(vol, part, hx_c + ox, 2, z_toe, C_HOODIE_HI, P_SHOES)
 
     # ==========================================================================
-    # 2. 解剖学的な両脚ライン（突起・膨らみ・謎模様ゼロのすっきりした生足, y=4..13）
+    # 2. まっすぐな3x3棒脚＋シンプルな黒ニーハイ (y=4..13)
+    #    低解像度ボクセルでは途中の太さ変化が変な膨らみ段差になるため、char2同様に均一な3x3棒で統一する
+    #    露出7マス(y=4..10)のうち y=4..8 を突起ゼロの黒ニーハイ、y=9..10 を絶対領域(#EEEAE7)とする
     # ==========================================================================
-    leg_rx_pts = [(4.0, 1.58), (6.0, 1.82), (8.0, 1.96), (10.5, 2.16), (13.0, 2.22)]
-    leg_rz_pts = [(4.0, 1.72), (6.0, 1.96), (8.0, 2.08), (10.5, 2.25), (13.0, 2.30)]
-
     for y in range(4, 14):
-        rx_l = interp_profile(leg_rx_pts, float(y))
-        rz_l = interp_profile(leg_rz_pts, float(y))
-        for side in (-1.0, 1.0):
-            # 太もも上部でわずかに内側へ寄る自然な骨盤〜脚軸ライン
-            lx = CX + side * (leg_dx - 0.18 * smoothstep(7.0, 12.0, float(y)))
-            for x in range(W):
-                if abs(x - CX) < 0.85:
-                    continue
-                for z in range(D):
-                    dx = x - lx
-                    dz = z - CZ_BODY
-                    nx = dx / rx_l
-                    nz = dz / rz_l
-                    if nx * nx + nz * nz <= 1.0:
-                        # 解像度に対して破綻するフリル膨らみ・リボン突起・白線類を廃し、滑らかな生足(#EEEAE7)に統一
+        for lx_center in (25, 32):
+            for x in range(lx_center - 1, lx_center + 2):
+                for z in (19, 20, 21):
+                    if y <= 8:
+                        if z == 21 and x == lx_center:
+                            col = C_HOODIE
+                        elif z >= 20:
+                            col = C_HOODIE_SH
+                        else:
+                            col = C_DARK
+                        set_vox(vol, part, x, y, z, col, P_SOCKS)
+                    else:
                         set_vox(vol, part, x, y, z, C_LEG_SKIN, P_SKIN)
 
     # ==========================================================================
